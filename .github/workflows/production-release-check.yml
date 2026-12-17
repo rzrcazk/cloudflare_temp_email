@@ -1,0 +1,29 @@
+name: Production Release Check
+
+on:
+  schedule:
+    - cron: '5 5 * * *'
+      timezone: Asia/Shanghai
+  workflow_dispatch:
+
+concurrency:
+  group: temp-email-production-release-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == 'rzrcazk/cloudflare_temp_email' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare the production version with upstream releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/temp-email/check_release.py
